@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+# generated data, logs and pictures: rebuild with build_all.sh
+data*/
+output/
+# intermediate checkpoints (only the final f models are kept)
+cg/*_last.pt
+cg/cg4_u*[bcde].pt
