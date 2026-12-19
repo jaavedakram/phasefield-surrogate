@@ -2,7 +2,7 @@
 # Rebuild everything behind cg/cg4_u50f.pt and cg/cg4_u100f.pt from nothing: solver data, the
 # five training rounds (b -> c -> d -> e -> f), and the test sets. Each generator skips runs that
 # already exist and each training step skips a model that is already there, so the script can be
-# rerun after an interruption. Times are for a GTX 1050 Ti (4 GB); about 2 days in all.
+# rerun after an interruption. Times are for a GTX 1050 Ti (4 GB); about 30 hours in all.
 # Logs go to output/build/.
 set -euo pipefail
 cd "$(dirname "$0")"

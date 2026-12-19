@@ -143,34 +143,16 @@ build_all.sh   every step from nothing to the f models and the test sets
 
 ## Reproducing
 
-`build_all.sh` regenerates all the data (about 25 GB) and the five training rounds. Each
-round fine-tunes the one before:
+`build_all.sh` regenerates all the training data (about 25 GB) and trains the models in five
+fine-tuning rounds, b to f. The published models are from round f. This takes about 30 hours on
+a GTX 1050 Ti, most of it training. A rebuild matches the published models in recipe, not bit
+for bit.
 
-| round | data added | what it fixed |
-|---|---|---|
-| b | phase-field runs (1-6 grains, 600²) + sparse (2-6) and dense grains, Omega 0.35-0.45 | base model |
-| c | crowds and rows of meeting grains, Omega 0.35-0.60 | grains merging |
-| d, e | high-Omega crowds and rows (0.50-0.60), unrolls of 10-12 steps | high-Omega error, long rollouts |
-| f | sparse (2-6) and dense grains at Omega 0.50-0.62 | lower high-Omega error |
-
-**Which solver makes which data.** Only the first two steps of round b need the
-phasefield-dendrite package (`uv sync` installs it from GitHub):
-
-| script | solver | runs |
-|---|---|---|
-| `pf/generate.py` | `PhaseField` (phasefield-dendrite) | 45 single-grain runs: Omega 0.35-0.45 x 9 orientations |
-| `pf/generate_multi.py` | `MultiGrain` (phasefield-dendrite) | 20 runs of 2-6 grains, stopped at first contact |
-| `cg/gen_train.py` | `FastPF` (`pf/fast.py`) | 124 multi-grain runs of rounds b-f (sparse, dense, crowd, rows and their high-Omega variants) |
-| `cg/testset.py` | `FastPF` (`pf/fast.py`) | all test runs |
-
-`FastPF` solves the same equations as `MultiGrain` with fused Taichi kernels: it agrees with
-it to rounding (max |Δφ| 7e-15 after 1000 steps in fp64) and is 19x faster in fp32 at 2400². It needs Taichi and CUDA but
-not phasefield-dendrite. The speed-ups in this README are measured against `FastPF`. Running the
-trained models (`demo.py`, `scale.py`) needs neither solver.
-
-This takes about two days on a GTX 1050 Ti. The b-round options are reconstructed from the
-training logs and the saved checkpoints, so a rebuild matches the published models in
-recipe, not bit for bit.
+Only the single-grain runs and the first multi-grain runs need phasefield-dendrite (`uv sync`
+installs it from GitHub). Everything else uses `FastPF` (`pf/fast.py`). It solves the same
+equations with fused GPU kernels, agrees with phasefield-dendrite to rounding (max |Δφ| 7e-15
+after 1000 steps in fp64), and is 19x faster in fp32. The speed-ups in this README are measured
+against `FastPF`. Running the trained models (`demo.py`, `scale.py`) needs neither solver.
 
 ## Limits
 
